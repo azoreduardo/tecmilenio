@@ -4,7 +4,7 @@ __pycache__/
 *.pdf
 .ipynb_checkpoints/
 
-# Avance de Proyecto 2: artefactos regenerables (ver avance-proyecto-2/README.md)
-avance-proyecto-2/imagenes/dataset/
-avance-proyecto-2/imagenes/dataset_dificil/
-avance-proyecto-2/imagenes/resultados/modelo_imagenes.pt
+# Proyecto final: artefactos regenerables (ver proyecto-final/README.md)
+proyecto-final/imagenes/dataset/
+proyecto-final/imagenes/dataset_dificil/
+proyecto-final/imagenes/resultados/modelo_imagenes.pt

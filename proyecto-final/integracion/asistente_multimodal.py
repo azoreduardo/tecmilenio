@@ -1,6 +1,6 @@
 """Integración multimodal: texto (intenciones) + imagen (tipo de documento).
 
-Avance de Proyecto 2 - MBIA2602 - Instrucciones 9 y 10.
+Proyecto final - MBIA2602 (hereda del Avance de Proyecto 2, instrucciones 9 y 10).
 Combina el clasificador de intenciones (texto/clasificador_texto.py) con el
 clasificador visual (imagenes/clasificador_imagenes.py) para que el Asistente
 virtual de Servicios Escolares pueda:

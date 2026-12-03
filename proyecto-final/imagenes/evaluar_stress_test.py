@@ -1,7 +1,7 @@
 """Evalúa el clasificador visual ya entrenado contra el conjunto "dificil"
 (proxy de documentos reales, ver generar_dataset_dificil.py).
 
-Avance de Proyecto 2 / Proyecto final - MBIA2602.
+Proyecto final - MBIA2602 (hereda del Avance de Proyecto 2).
 Responde al pendiente de la retroalimentación: "prueba el modelo visual con
 documentos reales". Documenta honestamente la caída de desempeño esperada
 frente a condiciones más parecidas a una foto real (perspectiva, iluminación

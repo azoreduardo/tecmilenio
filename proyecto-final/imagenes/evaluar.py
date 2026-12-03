@@ -1,6 +1,6 @@
 """Pruebas funcionales del clasificador visual (imagenes).
 
-Avance de Proyecto 2 - MBIA2602.
+Proyecto final - MBIA2602 (hereda del Avance de Proyecto 2).
 Carga el modelo ya entrenado (imagenes/resultados/modelo_imagenes.pt) y lo
 prueba contra una muestra fija de imagenes del split 'test' generado por
 generar_dataset.py, verificando que la clase predicha coincida con la clase

@@ -1,6 +1,6 @@
 """Generador del dataset sintético de imágenes (instrucción 6).
 
-Avance de Proyecto 2 - MBIA2602.
+Proyecto final - MBIA2602 (hereda del Avance de Proyecto 2).
 Crea imágenes sintéticas de 4 clases ligadas al dominio del Asistente virtual de
 Servicios Escolares (mismo problema del Avance de Proyecto 1): documentos que un
 estudiante podría adjuntar al chatbot.

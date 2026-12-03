@@ -1,6 +1,6 @@
 """Pruebas funcionales de la integracion multimodal (texto + imagen).
 
-Avance de Proyecto 2 - MBIA2602.
+Proyecto final - MBIA2602 (hereda del Avance de Proyecto 2).
 Reutiliza AsistenteMultimodal (texto y visión ya entrenados) y verifica que:
   1) el texto solo detecte la intencion esperada,
   2) la imagen sola detecte la clase visual esperada,

@@ -1,6 +1,6 @@
 """Conjunto de datos de entrenamiento para las intenciones conversacionales.
 
-Avance de Proyecto 2 - MBIA2602.
+Proyecto final - MBIA2602 (hereda del Avance de Proyecto 2).
 Amplía el vocabulario de ejemplos del Avance de Proyecto 1 (donde cada intención
 tenía ~5 frases, suficientes para comparar raíces) a un conjunto más grande y
 variado, apto para entrenar un clasificador de Machine Learning (Naive Bayes / SVM).

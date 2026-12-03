@@ -1,6 +1,6 @@
 """Pruebas funcionales del clasificador de intenciones (texto).
 
-Avance de Proyecto 2 - MBIA2602.
+Proyecto final - MBIA2602 (hereda del Avance de Proyecto 2).
 Carga el modelo ya entrenado (texto/resultados/modelo_intenciones.joblib) y lo
 prueba contra una lista fija de mensajes NUEVOS (con redacciones distintas a
 las usadas en dataset_intenciones.py), igual que evaluar.py del Avance de

@@ -1,6 +1,6 @@
 """Clasificador de imágenes: CNN con transferencia de aprendizaje (ResNet50).
 
-Avance de Proyecto 2 - MBIA2602 - Instrucciones 7 y 8.
+Proyecto final - MBIA2602 (hereda del Avance de Proyecto 2, instrucciones 7 y 8).
 Clasifica el tipo de documento/imagen que un estudiante podría adjuntar al
 Asistente virtual de Servicios Escolares: constancia, comprobante de pago,
 credencial o captura de un error de plataforma (ver ../imagenes/generar_dataset.py).

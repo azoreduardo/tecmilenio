@@ -1,6 +1,6 @@
 """Clasificador de intenciones: TF-IDF + Naive Bayes / SVM.
 
-Avance de Proyecto 2 - MBIA2602 - Instrucciones 4 y 5.
+Proyecto final - MBIA2602 (hereda del Avance de Proyecto 2, instrucciones 4 y 5).
 Representa el texto con TF-IDF y entrena dos clasificadores (Naive Bayes y SVM
 lineal) para comparar su desempeño sobre las 7 intenciones del Asistente
 virtual de Servicios Escolares. Guarda el mejor modelo para usarlo en la

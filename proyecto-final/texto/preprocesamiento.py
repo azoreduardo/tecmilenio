@@ -1,6 +1,6 @@
 """Preprocesamiento de texto para el clasificador de intenciones.
 
-Avance de Proyecto 2 - MBIA2602.
+Proyecto final - MBIA2602 (hereda del Avance de Proyecto 2).
 Aplica las 4 técnicas requeridas por la instrucción 3:
 tokenización, normalización, eliminación de stopwords y lematización/stemming.
 Reutiliza el mismo criterio de normalización del Avance de Proyecto 1
