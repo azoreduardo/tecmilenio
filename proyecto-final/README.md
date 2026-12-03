@@ -15,12 +15,13 @@ integración multimodal) con un **agente inteligente híbrido**, una **API REST
 
 **App en vivo:** https://tecmilenio-proyecto-final.streamlit.app
 
-**Video de demostración** (~3:35 min, narrado): recorre la arquitectura, el
-repositorio, el despliegue, y los tres modos de decisión del agente
-(reactivo, reactivo con acción real, y deliberativo) directamente sobre la
-aplicación pública.
+**Video de demostración** (~5:56 min, narrado): recorre el problema y objetivo, la
+arquitectura, el repositorio, el despliegue, los tres modos de decisión del agente
+(reactivo, reactivo con acción real, y deliberativo), las evidencias de pruebas,
+métricas de clasificación y del chatbot, consideraciones éticas y el plan de mejoras
+futuras, directamente sobre la aplicación pública.
 
-<video src="https://github.com/user-attachments/assets/4c89995e-1dbe-4461-9fc1-14812774c649" controls width="640">
+<video src="https://github.com/user-attachments/assets/fda519f2-56fd-4494-ba21-da5d1c77ef6a" controls width="640">
   Tu visor de Markdown no soporta video embebido; descárgalo directamente:
   <a href="./video/video_demo_proyecto_final.mp4">video/video_demo_proyecto_final.mp4</a>.
 </video>
