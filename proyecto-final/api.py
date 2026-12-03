@@ -16,6 +16,7 @@ Endpoints:
 import logging
 import sys
 import time
+import uuid
 from pathlib import Path
 
 from flask import Flask, jsonify, request
@@ -48,12 +49,20 @@ def extension_valida(nombre: str) -> bool:
 
 
 def guardar_archivo_temporal(archivo):
-    """Valida y guarda el archivo subido en un temporal; devuelve (ruta, error)."""
+    """Valida y guarda el archivo subido en un temporal; devuelve (ruta, error).
+
+    El nombre se prefija con un UUID: bajo carga concurrente, dos usuarios
+    pueden subir un archivo con el MISMO nombre (p. ej. "comprobante.png") al
+    mismo tiempo. Guardarlos con el nombre tal cual provocaba una condición de
+    carrera real (un hilo borraba o sobrescribía el archivo que otro hilo
+    apenas estaba leyendo), detectada durante la prueba de carga de la
+    sección "Análisis de desempeño" del documento técnico.
+    """
     nombre = secure_filename(archivo.filename or "")
     if not nombre or not extension_valida(nombre):
         return None, "Formato no permitido. Usa JPG, JPEG o PNG"
     TEMP_DIR.mkdir(exist_ok=True)
-    destino = TEMP_DIR / nombre
+    destino = TEMP_DIR / f"{uuid.uuid4().hex}_{nombre}"
     archivo.save(destino)
     return destino, None
 
