@@ -13,6 +13,9 @@ inteligente, expuesto mediante una API Flask y una interfaz Streamlit.
 
 Ver instrucciones de ejecución en [`proyecto-final/README.md`](./proyecto-final/README.md).
 
+**App en vivo:** https://tecmilenio-proyecto-final.streamlit.app · **Video de
+demostración:** ver [`proyecto-final/README.md`](./proyecto-final/README.md#demo).
+
 > **Avances 1 y 2 (histórico):** los avances parciales que dieron origen a este
 > proyecto (chatbot basado en reglas, clasificador de intenciones TF-IDF/SVM,
 > clasificador visual ResNet50 e integración multimodal), tal como fueron

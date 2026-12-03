@@ -11,6 +11,20 @@ integración multimodal) con un **agente inteligente híbrido**, una **API REST
 > [`avances-1-y-2-entregados`](https://github.com/azoreduardo/tecmilenio/tree/avances-1-y-2-entregados)
 > en vez de mantenerse como carpetas activas en `main`.
 
+## Demo
+
+**App en vivo:** https://tecmilenio-proyecto-final.streamlit.app
+
+**Video de demostración** (~3:35 min, narrado): recorre la arquitectura, el
+repositorio, el despliegue, y los tres modos de decisión del agente
+(reactivo, reactivo con acción real, y deliberativo) directamente sobre la
+aplicación pública.
+
+<video src="https://github.com/user-attachments/assets/4c89995e-1dbe-4461-9fc1-14812774c649" controls width="640">
+  Tu visor de Markdown no soporta video embebido; descárgalo directamente:
+  <a href="./video/video_demo_proyecto_final.mp4">video/video_demo_proyecto_final.mp4</a>.
+</video>
+
 ## Arquitectura
 
 ![Diagrama de arquitectura](./diagrama_arquitectura.png)
@@ -32,6 +46,8 @@ proyecto-final/
 ├── app.py                           # interfaz web Streamlit (instrucciones 5, 7 y 8)
 ├── diagrama_arquitectura.png        # diagrama de arquitectura final (entregable)
 ├── generar_diagrama_arquitectura.py
+├── video/
+│   └── video_demo_proyecto_final.mp4  # video de demostración narrado (~3:35 min)
 ├── datos/
 │   └── reportes_soporte.csv         # reportes de soporte (folio consecutivo, acción real del agente)
 ├── agente/
@@ -142,5 +158,9 @@ Cloudflare Tunnel):
 > desplegar en Heroku/Render/AWS (ver la sección "Despliegue en la nube" del
 > documento técnico, que también analiza esta decisión).
 
-La URL pública final de la aplicación y las capturas del despliegue se agregan
-en el documento técnico.
+**Estado actual:** la app está desplegada y verificada en vivo en
+https://tecmilenio-proyecto-final.streamlit.app, consumiendo una API que
+corre en Colab + túnel de Cloudflare (ver el video de demostración arriba).
+Si la app muestra "API fuera de línea", es porque esa sesión de Colab se
+desconectó; basta con volver a correr [`Despliegue_API_Colab.ipynb`](./Despliegue_API_Colab.ipynb)
+y actualizar el secreto `API_URL` en Streamlit Cloud con la nueva URL.
