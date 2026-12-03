@@ -3,15 +3,25 @@
 No carga ningún modelo directamente: solo envía texto y/o imagen a la API
 Flask (api.py) y muestra la respuesta del agente inteligente (modo de
 decisión, confianza, estado de coincidencia y acciones ejecutadas).
-`API_URL` se lee de una variable de entorno para poder apuntar a la API local
-o a la URL pública ya desplegada, sin tocar el código.
+`API_URL` se lee de los *Secrets* de Streamlit Cloud o, si no existen, de una
+variable de entorno, para apuntar a la API local o a la ya desplegada sin
+tocar el código.
 """
 import os
 
 import requests
 import streamlit as st
 
-API_URL = os.getenv("API_URL", "http://localhost:5000")
+
+def _api_url() -> str:
+    try:
+        return st.secrets["API_URL"]
+    except (KeyError, FileNotFoundError, st.errors.StreamlitSecretNotFoundError):
+        return os.getenv("API_URL", "http://localhost:5000")
+
+
+API_URL = _api_url()
+
 
 st.set_page_config(page_title="Asistente virtual de Servicios Escolares", page_icon="🎓", layout="wide")
 

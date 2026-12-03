@@ -123,6 +123,24 @@ python agente/evaluar.py                # modo reactivo/deliberativo/error (7 ca
 
 ## Despliegue
 
-Ver la sección "Despliegue en la nube" del documento técnico final para los
-pasos detallados (GitHub + Streamlit Community Cloud para `app.py` +
-Cloudflare Tunnel desde Colab para `api.py`) y la URL pública resultante.
+Siguiendo los recursos del proyecto base (GitHub + Streamlit Community Cloud +
+Cloudflare Tunnel):
+
+1. **API Flask (`api.py`):** se ejecuta desde Google Colab y se publica con un
+   túnel de Cloudflare. Abre [`Despliegue_API_Colab.ipynb`](./Despliegue_API_Colab.ipynb)
+   en Colab y corre las celdas en orden; la última celda imprime la URL pública
+   temporal (`https://xxxxx.trycloudflare.com`).
+2. **Interfaz Streamlit (`app.py`):** se despliega en
+   [share.streamlit.io](https://share.streamlit.io) conectando este repositorio
+   y eligiendo `proyecto-final/app.py` como archivo principal. En
+   *Settings → Secrets* se agrega `API_URL = "<url del túnel>"` (ver
+   [`.streamlit/secrets.toml.example`](./.streamlit/secrets.toml.example)).
+
+> El túnel de Cloudflare es temporal: solo funciona mientras el cuaderno de
+> Colab siga corriendo, y la URL cambia cada vez que se reinicia. Para una URL
+> permanente de la API, el mismo `api.py` + `requirements.txt` se pueden
+> desplegar en Heroku/Render/AWS (ver la sección "Despliegue en la nube" del
+> documento técnico, que también analiza esta decisión).
+
+La URL pública final de la aplicación y las capturas del despliegue se agregan
+en el documento técnico.
