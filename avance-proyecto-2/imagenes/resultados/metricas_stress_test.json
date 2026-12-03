@@ -1,0 +1,35 @@
+{
+  "n_imagenes": 60,
+  "accuracy": 0.48333333333333334,
+  "precision_macro": 0.31392045454545453,
+  "recall_macro": 0.48333333333333334,
+  "f1_macro": 0.36057955166757794,
+  "matriz_confusion": [
+    [
+      15,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      15,
+      0
+    ],
+    [
+      1,
+      0,
+      14,
+      0
+    ],
+    [
+      0,
+      0,
+      15,
+      0
+    ]
+  ],
+  "accuracy_dataset_limpio_referencia": 1.0,
+  "nota": "Imágenes sintéticas degradadas (perspectiva, iluminación desigual, baja resolución, compresión JPEG y ruido fuerte) como proxy de fotos reales de documentos; no se usaron documentos reales de estudiantes por razones de privacidad. Ver generar_dataset_dificil.py."
+}

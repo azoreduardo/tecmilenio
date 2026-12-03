@@ -48,26 +48,33 @@ RESPUESTAS_TEXTO = {
 }
 
 # Qué significa cada clase visual y cómo se interpreta dentro de la conversación.
+# "intencion_relacionada" es la intención de texto a la que normalmente corresponde
+# ese documento (None cuando el documento no resuelve un trámite específico, como
+# la credencial, que solo sirve para validar identidad en cualquier trámite).
 INTERPRETACION_IMAGEN = {
     "comprobante_pago": {
         "mensaje": "Veo que adjuntaste un comprobante de pago.",
         "intencion_relacionada": "pagar_colegiatura",
         "accion": "Quedó registrado el pago de tu colegiatura; no necesitas hacer nada más.",
+        "nombre": "tu comprobante de pago",
     },
     "constancia": {
         "mensaje": "Veo que adjuntaste una constancia.",
         "intencion_relacionada": "solicitar_constancia",
         "accion": "Tu constancia fue recibida y validada por el sistema.",
+        "nombre": "tu constancia",
     },
     "credencial": {
         "mensaje": "Veo que adjuntaste tu credencial de estudiante.",
         "intencion_relacionada": None,
         "accion": "Tu identidad quedó validada para continuar el trámite.",
+        "nombre": "tu credencial de estudiante",
     },
     "captura_error": {
         "mensaje": "Veo que adjuntaste una captura de un error de plataforma.",
         "intencion_relacionada": "soporte_plataforma",
         "accion": "Levanté un reporte de soporte con esta evidencia. Un asesor de TI te contactará en menos de 24 horas.",
+        "nombre": "la captura del error",
     },
 }
 
@@ -115,36 +122,70 @@ class AsistenteMultimodal:
             indice = salida.argmax(dim=1).item()
         return self.clases_imagenes[indice]
 
-    def procesar(self, mensaje: str | None = None, ruta_imagen: Path | None = None) -> str:
-        """Procesa texto, imagen o ambos y arma una respuesta combinada."""
-        partes = []
-        intencion = None
-        clase_imagen = None
+    def procesar_detallado(self, mensaje: str | None = None, ruta_imagen: Path | None = None) -> dict:
+        """Procesa texto, imagen o ambos y arma UNA respuesta coherente (sin repetir
+        la misma acción dos veces) junto con los datos que la explican.
 
-        if mensaje:
-            intencion = self.clasificar_texto(mensaje)
-            partes.append(RESPUESTAS_TEXTO.get(intencion, RESPUESTAS_TEXTO["fallback"]))
+        Devuelve un diccionario con la intención y la clase visual detectadas, el
+        estado de coincidencia entre ambos canales ("coincide", "no_coincide",
+        "sin_relacion_directa" o None si solo llegó un canal) y la respuesta final.
+        Este detalle es el que reutilizan la API y el agente del Proyecto final
+        para decidir si deben pedir más información al usuario.
+        """
+        intencion = self.clasificar_texto(mensaje) if mensaje else None
+        clase_imagen = self.clasificar_imagen(ruta_imagen) if ruta_imagen else None
+        estado = None
 
-        if ruta_imagen:
-            clase_imagen = self.clasificar_imagen(ruta_imagen)
+        if intencion and clase_imagen is None:
+            respuesta = RESPUESTAS_TEXTO.get(intencion, RESPUESTAS_TEXTO["fallback"])
+
+        elif clase_imagen and intencion is None:
             info = INTERPRETACION_IMAGEN[clase_imagen]
-            partes.append(info["mensaje"])
-            partes.append(info["accion"])
+            respuesta = f"{info['mensaje']} {info['accion']}"
 
-            # Integración real: si el texto y la imagen coinciden, el asistente
-            # lo confirma explícitamente en vez de solo concatenar respuestas.
-            if intencion and info["intencion_relacionada"] == intencion:
-                partes.append(
-                    "(Tu mensaje y la imagen que adjuntaste coinciden, así que ya "
-                    "puedo continuar con el trámite sin pedirte más datos.)"
-                )
-            elif intencion and info["intencion_relacionada"] not in (None, intencion):
-                partes.append(
-                    "(Nota: lo que escribiste no coincide con lo que detecté en la "
-                    "imagen; revisa que sea el archivo correcto.)"
-                )
+        elif intencion and clase_imagen:
+            info = INTERPRETACION_IMAGEN[clase_imagen]
+            texto_resp = RESPUESTAS_TEXTO.get(intencion, RESPUESTAS_TEXTO["fallback"])
 
-        return " ".join(partes)
+            if info["intencion_relacionada"] == intencion:
+                # Texto e imagen piden lo mismo: UNA sola acción, citando la imagen
+                # como evidencia en vez de repetir la misma frase dos veces.
+                estado = "coincide"
+                respuesta = (
+                    f"{texto_resp} Esto coincide con {info['nombre']} que adjuntaste, "
+                    "así que no necesitas enviarme nada más."
+                )
+            elif info["intencion_relacionada"] is not None:
+                # La imagen sí resuelve un trámite específico, pero no el que pide
+                # el texto: se avisa de forma explícita en vez de mezclar ambas
+                # respuestas como si fueran compatibles.
+                estado = "no_coincide"
+                respuesta = (
+                    f"{texto_resp} Sin embargo, la imagen que adjuntaste parece ser "
+                    f"{info['nombre']}, que no corresponde a esa solicitud. Verifica "
+                    "que sea el archivo correcto o dime si necesitas algo distinto."
+                )
+            else:
+                # La imagen (p. ej. la credencial) no resuelve un trámite por sí
+                # misma: aporta valor por separado (validar identidad) sin forzar
+                # una coincidencia que no existe.
+                estado = "sin_relacion_directa"
+                respuesta = f"{texto_resp} Además, {info['nombre']} que adjuntaste quedó validada para confirmar tu identidad."
+
+        else:
+            respuesta = "No recibí ningún mensaje ni imagen para analizar."
+
+        return {
+            "respuesta": respuesta,
+            "intencion": intencion,
+            "clase_imagen": clase_imagen,
+            "estado_coincidencia": estado,
+        }
+
+    def procesar(self, mensaje: str | None = None, ruta_imagen: Path | None = None) -> str:
+        """Procesa texto, imagen o ambos y arma una respuesta combinada (ver
+        procesar_detallado para el desglose intención/clase/estado)."""
+        return self.procesar_detallado(mensaje, ruta_imagen)["respuesta"]
 
 
 CASOS_DEMO = [
@@ -155,6 +196,10 @@ CASOS_DEMO = [
     {"mensaje": "Ya pagué mi colegiatura, aquí está mi comprobante", "imagen": "comprobante_pago"},
     {"mensaje": "No puedo entrar a Canvas", "imagen": "captura_error"},
     {"mensaje": "Necesito mi constancia de estudios", "imagen": "credencial"},
+    # Caso de desacuerdo explícito entre texto e imagen (pide constancia, pero
+    # adjunta un comprobante de pago): valida que la respuesta ya no finja una
+    # coincidencia que no existe.
+    {"mensaje": "Necesito mi constancia de estudios", "imagen": "comprobante_pago"},
 ]
 
 
