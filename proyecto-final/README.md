@@ -3,85 +3,113 @@
 Proyecto final del curso **Desarrollo de Aplicaciones de Inteligencia Artificial**
 (MBIA2602). Integra y amplía los avances 1 y 2 (chatbot basado en reglas →
 clasificador de intenciones TF-IDF/SVM + clasificador visual ResNet50 +
-integración multimodal) con un **agente inteligente**, una **API REST (Flask)**
-y una **interfaz web (Streamlit)**, desplegadas en la nube.
+integración multimodal) con un **agente inteligente híbrido**, una **API REST
+(Flask)** y una **interfaz web (Streamlit)**, desplegadas en la nube.
 
 > Los avances 1 y 2, tal como fueron entregados y calificados, quedaron
 > preservados en la etiqueta
 > [`avances-1-y-2-entregados`](https://github.com/azoreduardo/tecmilenio/tree/avances-1-y-2-entregados)
 > en vez de mantenerse como carpetas activas en `main`.
 
+## Arquitectura
+
+![Diagrama de arquitectura](./diagrama_arquitectura.png)
+
+Usuario → Cloudflare Tunnel (URL pública) → **Streamlit** (`app.py`) → **API
+Flask** (`api.py`) → **Agente inteligente híbrido** (`agente/agente.py`), que
+coordina el **chatbot/NLP** (`texto/`) y el **clasificador visual**
+(`imagenes/`) a través de la **integración multimodal**
+(`integracion/asistente_multimodal.py`), con monitoreo y registro
+transversal (`api.log`, `metricas()`, `datos/reportes_soporte.csv`).
+
 ## Estructura
 
 ```text
 proyecto-final/
-├── README.md                        # este archivo
+├── README.md
+├── requirements.txt                 # dependencias para desplegar
+├── api.py                           # API REST Flask (instrucciones 6 y 9)
+├── app.py                           # interfaz web Streamlit (instrucciones 5, 7 y 8)
+├── diagrama_arquitectura.png        # diagrama de arquitectura final (entregable)
+├── generar_diagrama_arquitectura.py
 ├── datos/
-│   └── reportes_soporte.csv         # reportes de soporte registrados (folio consecutivo)
-├── texto/
-│   ├── dataset_intenciones.py       # 174 frases etiquetadas (7 intenciones)
-│   ├── preprocesamiento.py          # tokenización, stopwords, stemming (NLTK)
-│   ├── clasificador_texto.py        # TF-IDF + Naive Bayes / SVM + métricas
-│   ├── evaluar.py                   # pruebas funcionales (14 frases nuevas)
-│   └── resultados/                  # métricas, matrices de confusión, modelo (.joblib)
-├── imagenes/
-│   ├── generar_dataset.py           # genera 520 imágenes sintéticas "limpias" (4 clases)
-│   ├── generar_dataset_dificil.py   # 60 imágenes degradadas (proxy de fotos reales)
-│   ├── dataset/                     # train/val/test por clase (generado, *no versionado*)
-│   ├── dataset_dificil/             # conjunto degradado (generado, *no versionado*)
-│   ├── clasificador_imagenes.py     # ResNet50 (transfer learning) + métricas
-│   ├── evaluar.py                   # pruebas funcionales (12 imágenes "limpias")
-│   ├── evaluar_stress_test.py       # pruebas funcionales (60 imágenes "difíciles")
-│   └── resultados/                  # métricas, matrices, curvas, modelo .pt (*no versionado*)
-└── integracion/
-    ├── asistente_multimodal.py      # combina texto + imagen en una sola respuesta coherente
-    ├── evaluar.py                   # pruebas funcionales (texto + imagen + ambos)
-    └── resultados_integracion.json  # transcripción de la demo (generado)
+│   └── reportes_soporte.csv         # reportes de soporte (folio consecutivo, acción real del agente)
+├── agente/
+│   ├── agente.py                    # agente inteligente HÍBRIDO (instrucciones 2 y 3)
+│   ├── evaluar.py                   # pruebas funcionales (7 casos: reactivo/deliberativo/error)
+│   └── resultados_agente.json       # transcripción de la demo (generado)
+├── texto/                           # clasificador de intenciones (TF-IDF + SVM, 174 frases)
+├── imagenes/                        # clasificador visual (ResNet50, 4 clases)
+└── integracion/                     # AsistenteMultimodal: compone texto + imagen en una respuesta coherente
 ```
 
-**Próximamente en esta carpeta** (en construcción): `agente/` (agente inteligente
-híbrido que coordina el chatbot y el clasificador visual), `api.py` (API REST con
-Flask) y `app.py` (interfaz web con Streamlit).
+> **Nota:** `imagenes/dataset/`, `imagenes/dataset_dificil/` (imágenes sintéticas),
+> `imagenes/resultados/modelo_imagenes.pt` (90 MB) y los artefactos de runtime
+> (`api.log`, `temp_uploads/`) están en `.gitignore`: son regenerables o
+> temporales y no tiene sentido versionarlos.
 
-> **Nota:** `imagenes/dataset/`, `imagenes/dataset_dificil/` (imágenes sintéticas)
-> y `imagenes/resultados/modelo_imagenes.pt` (90 MB, el ResNet50 ya entrenado) están
-> en `.gitignore` porque son **regenerables** con los scripts de abajo; no tiene
-> sentido versionar artefactos binarios grandes que un script reproduce en minutos.
+## El agente inteligente híbrido
 
-## Cómo ejecutarlo
+`agente/agente.py` implementa un agente **híbrido** (Tema 11): combina una
+capa **reactiva** (responde de inmediato cuando el caso es simple) con una
+capa **deliberativa** (planea un paso adicional cuando detecta duda o
+conflicto), en vez de responder siempre con una única regla fija.
+
+**Flujo de coordinación:** percibe (normaliza texto/imagen) → `AsistenteMultimodal`
+clasifica ambos canales → el agente decide el modo → (si delibera) planea el
+siguiente paso → ejecuta acciones reales (registra un reporte de soporte con
+folio) → registra la decisión para monitoreo.
+
+| Entra en modo **deliberativo** cuando… | Siguiente paso |
+| --- | --- |
+| Texto e imagen no coinciden (`estado_coincidencia = no_coincide`) | `pedir_confirmacion_documento` |
+| La imagen se clasifica con confianza < 60 % | `pedir_foto_mas_clara` |
+| La intención es `fallback` o su confianza < 30 % | `ofrecer_opciones` |
+
+Los umbrales (60 % para imagen, 30 % para texto) se calibraron empíricamente
+comparando la confianza real del modelo sobre imágenes limpias (77-99 %) vs.
+difíciles (39-53 %), y frases claras (36-70 %) vs. ambiguas (17-20 %).
+
+Si el chatbot o el clasificador visual fallan (imagen corrupta, modelo no
+cargado), `decidir_y_actuar()` lo captura y responde con un mensaje claro en
+vez de propagar la excepción (manejo de errores, instrucción 9).
+
+## Cómo ejecutarlo localmente
 
 ```bash
-pip install nltk scikit-learn pillow matplotlib joblib torch torchvision numpy
+pip install -r requirements.txt
 
-# 1) Generar el dataset de imágenes sintéticas
+# 1) Generar el dataset de imágenes sintéticas y entrenar los dos clasificadores
 python imagenes/generar_dataset.py
-
-# 2) Entrenar y evaluar el clasificador de texto (TF-IDF + Naive Bayes/SVM)
 python texto/clasificador_texto.py
-
-# 3) Entrenar y evaluar el clasificador visual (ResNet50 + transfer learning)
 python imagenes/clasificador_imagenes.py
 
-# 4) Correr la demo del asistente multimodal (texto + imagen)
-python integracion/asistente_multimodal.py
-
-# 5) (Opcional) generar el conjunto "dificil" y evaluar el modelo visual contra él
+# 2) (Opcional) generar el conjunto "dificil" para el stress-test del modelo visual
 python imagenes/generar_dataset_dificil.py
-python imagenes/evaluar_stress_test.py
+
+# 3) Probar el agente por consola (8 casos: reactivo, deliberativo x3, acción real, error)
+python agente/agente.py
+
+# 4) Levantar la API Flask (puerto 5000)
+python api.py
+
+# 5) En otra terminal, levantar la interfaz Streamlit (puerto 8501)
+streamlit run app.py
 ```
+
+Abre `http://localhost:8501` en el navegador: la interfaz habla con la API en
+`http://localhost:5000` por defecto (variable de entorno `API_URL`).
 
 ## Pruebas
 
-Cada componente tiene su propio `evaluar.py` (pruebas funcionales): corre una
-lista fija de casos **no usados en el entrenamiento**, compara lo esperado contra
-lo detectado y guarda el resultado en `pruebas/casos.csv` (generado, no versionado).
+Cada componente tiene su propio `evaluar.py` (pruebas funcionales):
 
 ```bash
-# Requiere haber corrido antes el paso correspondiente de "Cómo ejecutarlo"
-python texto/evaluar.py                 # 14 frases nuevas -> texto/pruebas/casos.csv
-python imagenes/evaluar.py              # 12 imágenes "limpias" -> imagenes/pruebas/casos.csv
-python imagenes/evaluar_stress_test.py  # 60 imágenes "difíciles" -> resultados/metricas_stress_test.json
-python integracion/evaluar.py           # texto, imagen y ambos combinados -> integracion/pruebas/casos.csv
+python texto/evaluar.py                 # 14 frases nuevas
+python imagenes/evaluar.py              # 12 imágenes "limpias"
+python imagenes/evaluar_stress_test.py  # 60 imágenes "difíciles" (proxy de documentos reales)
+python integracion/evaluar.py           # texto, imagen y ambos combinados
+python agente/evaluar.py                # modo reactivo/deliberativo/error (7 casos)
 ```
 
 ## Resultados
@@ -91,7 +119,10 @@ python integracion/evaluar.py           # texto, imagen y ambos combinados -> in
 | Clasificador de texto (SVM + TF-IDF, 174 frases) | 93.18 % accuracy |
 | Clasificador visual (ResNet50), prueba "limpia" | 100 % accuracy / precision / recall / F1 |
 | Clasificador visual (ResNet50), prueba "dificil" (proxy real) | 48.33 % accuracy / 36.06 % F1-macro |
+| Agente inteligente (modo reactivo/deliberativo/error) | 7/7 (100 %) casos de prueba correctos |
 
-El documento técnico final (con arquitectura del agente, API, interfaz,
-despliegue, resultados y consideraciones éticas) se agregará a esta carpeta
-conforme avance el proyecto.
+## Despliegue
+
+Ver la sección "Despliegue en la nube" del documento técnico final para los
+pasos detallados (GitHub + Streamlit Community Cloud para `app.py` +
+Cloudflare Tunnel desde Colab para `api.py`) y la URL pública resultante.

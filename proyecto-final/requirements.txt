@@ -1,0 +1,12 @@
+flask
+gunicorn
+streamlit
+requests
+numpy
+pillow
+scikit-learn
+nltk
+joblib
+matplotlib
+torch
+torchvision

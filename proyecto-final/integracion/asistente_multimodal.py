@@ -18,6 +18,7 @@ import sys
 from pathlib import Path
 
 import joblib
+import numpy as np
 import torch
 from PIL import Image
 
@@ -114,6 +115,27 @@ class AsistenteMultimodal:
         vector = self.vectorizador.transform([mensaje])
         return self.modelo_texto.predict(vector)[0]
 
+    def clasificar_texto_con_confianza(self, mensaje: str) -> tuple[str, float]:
+        """Igual que clasificar_texto, pero además calcula una confianza.
+
+        LinearSVC no expone predict_proba (no es un clasificador probabilístico).
+        Como proxy honesto de confianza se aplica softmax sobre los márgenes de
+        decisión (decision_function) de cada clase: mientras más lejos quede la
+        clase ganadora de las demás, más "segura" se considera la predicción.
+        """
+        vector = self.vectorizador.transform([mensaje])
+        etiqueta = self.modelo_texto.predict(vector)[0]
+        try:
+            margenes = self.modelo_texto.decision_function(vector)[0]
+            exp = np.exp(margenes - np.max(margenes))
+            probabilidades = exp / exp.sum()
+            indice = list(self.modelo_texto.classes_).index(etiqueta)
+            confianza = float(probabilidades[indice])
+        except AttributeError:
+            # Si el modelo seleccionado sí da probabilidades reales (p. ej. Naive Bayes).
+            confianza = float(self.modelo_texto.predict_proba(vector).max())
+        return etiqueta, confianza
+
     def clasificar_imagen(self, ruta_imagen: Path) -> str:
         imagen = Image.open(ruta_imagen).convert("RGB")
         tensor = TRANSFORM_EVAL(imagen).unsqueeze(0)
@@ -121,6 +143,17 @@ class AsistenteMultimodal:
             salida = self.modelo_imagenes(tensor)
             indice = salida.argmax(dim=1).item()
         return self.clases_imagenes[indice]
+
+    def clasificar_imagen_con_confianza(self, ruta_imagen: Path) -> tuple[str, float]:
+        """Igual que clasificar_imagen, pero además devuelve la probabilidad
+        (softmax) de la clase ganadora."""
+        imagen = Image.open(ruta_imagen).convert("RGB")
+        tensor = TRANSFORM_EVAL(imagen).unsqueeze(0)
+        with torch.no_grad():
+            salida = self.modelo_imagenes(tensor)
+            probabilidades = torch.softmax(salida, dim=1)[0]
+            indice = int(probabilidades.argmax())
+        return self.clases_imagenes[indice], float(probabilidades[indice])
 
     def procesar_detallado(self, mensaje: str | None = None, ruta_imagen: Path | None = None) -> dict:
         """Procesa texto, imagen o ambos y arma UNA respuesta coherente (sin repetir
@@ -132,18 +165,24 @@ class AsistenteMultimodal:
         Este detalle es el que reutilizan la API y el agente del Proyecto final
         para decidir si deben pedir más información al usuario.
         """
-        intencion = self.clasificar_texto(mensaje) if mensaje else None
-        clase_imagen = self.clasificar_imagen(ruta_imagen) if ruta_imagen else None
+        intencion = None
+        clase_imagen = None
+        confianza_intencion = None
+        confianza_imagen = None
         estado = None
 
-        if intencion and clase_imagen is None:
+        if mensaje and not ruta_imagen:
+            intencion, confianza_intencion = self.clasificar_texto_con_confianza(mensaje)
             respuesta = RESPUESTAS_TEXTO.get(intencion, RESPUESTAS_TEXTO["fallback"])
 
-        elif clase_imagen and intencion is None:
+        elif ruta_imagen and not mensaje:
+            clase_imagen, confianza_imagen = self.clasificar_imagen_con_confianza(ruta_imagen)
             info = INTERPRETACION_IMAGEN[clase_imagen]
             respuesta = f"{info['mensaje']} {info['accion']}"
 
-        elif intencion and clase_imagen:
+        elif mensaje and ruta_imagen:
+            intencion, confianza_intencion = self.clasificar_texto_con_confianza(mensaje)
+            clase_imagen, confianza_imagen = self.clasificar_imagen_con_confianza(ruta_imagen)
             info = INTERPRETACION_IMAGEN[clase_imagen]
             texto_resp = RESPUESTAS_TEXTO.get(intencion, RESPUESTAS_TEXTO["fallback"])
 
@@ -180,6 +219,8 @@ class AsistenteMultimodal:
             "intencion": intencion,
             "clase_imagen": clase_imagen,
             "estado_coincidencia": estado,
+            "confianza_intencion": confianza_intencion,
+            "confianza_imagen": confianza_imagen,
         }
 
     def procesar(self, mensaje: str | None = None, ruta_imagen: Path | None = None) -> str:

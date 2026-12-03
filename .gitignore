@@ -8,3 +8,8 @@ __pycache__/
 proyecto-final/imagenes/dataset/
 proyecto-final/imagenes/dataset_dificil/
 proyecto-final/imagenes/resultados/modelo_imagenes.pt
+
+# Proyecto final: runtime de la API/app (no versionar)
+proyecto-final/api.log
+proyecto-final/temp_uploads/
+proyecto-final/.streamlit/secrets.toml

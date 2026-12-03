@@ -1,0 +1,8 @@
+caso,modo_esperado,modo_detectado,paso_esperado,paso_detectado,correcto
+Reactivo: texto claro,reactivo,reactivo,ninguno,ninguno,True
+Reactivo: imagen clara,reactivo,reactivo,ninguno,ninguno,True
+Reactivo: texto + imagen coinciden,reactivo,reactivo,ninguno,ninguno,True
+Deliberativo: texto e imagen NO coinciden,deliberativo,deliberativo,pedir_confirmacion_documento,pedir_confirmacion_documento,True
+Deliberativo: imagen de baja confianza,deliberativo,deliberativo,pedir_foto_mas_clara,pedir_foto_mas_clara,True
+Deliberativo: intención no reconocida (fallback),deliberativo,deliberativo,ofrecer_opciones,ofrecer_opciones,True
+Manejo de errores: archivo invalido,error,error,reintentar,reintentar,True
