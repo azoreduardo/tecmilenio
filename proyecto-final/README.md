@@ -21,7 +21,7 @@ arquitectura, el repositorio, el despliegue, los tres modos de decisión del age
 métricas de clasificación y del chatbot, consideraciones éticas y el plan de mejoras
 futuras, directamente sobre la aplicación pública.
 
-<video src="https://github.com/user-attachments/assets/fda519f2-56fd-4494-ba21-da5d1c77ef6a" controls width="640">
+<video src="https://github.com/user-attachments/assets/a31ab402-cd69-4d86-a974-f352fa084eb5" controls width="640">
   Tu visor de Markdown no soporta video embebido; descárgalo directamente:
   <a href="./video/video_demo_proyecto_final.mp4">video/video_demo_proyecto_final.mp4</a>.
 </video>
